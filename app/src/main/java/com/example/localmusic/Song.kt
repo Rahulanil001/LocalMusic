@@ -1,6 +1,5 @@
 package com.example.localmusic
 
-import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
@@ -17,7 +16,8 @@ data class Song(
     val albumId: Long,
     val durationMs: Long,
     val uri: Uri,
-    val folder: String
+    val folder: String,
+    val dateAdded: Long = 0L
 ) {
     fun toMediaItem(): MediaItem = MediaItem.Builder()
         .setMediaId(id.toString())
@@ -48,6 +48,7 @@ fun loadSongs(context: Context): List<Song> {
         MediaStore.Audio.Media.ALBUM,
         MediaStore.Audio.Media.ALBUM_ID,
         MediaStore.Audio.Media.DURATION,
+        MediaStore.Audio.Media.DATE_ADDED,
         if (Build.VERSION.SDK_INT >= 29) MediaStore.Audio.Media.RELATIVE_PATH
         else MediaStore.Audio.Media.DATA
     )
@@ -61,6 +62,7 @@ fun loadSongs(context: Context): List<Song> {
         val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
         val albumIdCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
         val durCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+        val dateCol = c.getColumnIndex(MediaStore.Audio.Media.DATE_ADDED)
         val pathCol = c.getColumnIndexOrThrow(
             if (Build.VERSION.SDK_INT >= 29) MediaStore.Audio.Media.RELATIVE_PATH
             else MediaStore.Audio.Media.DATA
@@ -84,7 +86,8 @@ fun loadSongs(context: Context): List<Song> {
                 albumId = c.getLong(albumIdCol),
                 durationMs = c.getLong(durCol),
                 uri = ContentUris.withAppendedId(collection, id),
-                folder = folder
+                folder = folder,
+                dateAdded = if (dateCol >= 0) c.getLong(dateCol) else 0L
             )
         }
     }
